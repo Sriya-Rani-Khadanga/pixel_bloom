@@ -1,0 +1,27 @@
+# Compiled Java & Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/timing.properties
+!.mvn/wrapper/maven-wrapper.jar
+
+# Environment & Secrets
+.env
+*.local
+application-local.properties
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Node / Optional tools
+node_modules/

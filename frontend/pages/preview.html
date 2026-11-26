@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gift Preview — PixelBloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .preview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .share-result-box {
+      margin-top: 1.5rem;
+      padding: 1.25rem;
+      background: #E7F3DE;
+      border: 3px solid var(--pixel-border);
+      box-shadow: var(--shadow-pixel);
+      display: none;
+    }
+    .share-url-row {
+      display: flex;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+      margin-top: 0.75rem;
+    }
+    .share-url-row input {
+      flex: 1 1 260px;
+    }
+    @media (max-width: 880px) {
+      .preview-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" class="petal-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand-logo">
+        <span class="brand-badge">
+          <canvas id="brand-flower-icon" class="pixel-canvas" width="24" height="24" aria-hidden="true"></canvas>
+        </span>
+        <span>PixelBloom</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/pages/shop.html" class="nav-link">Flower Shop</a>
+        <a href="/pages/builder.html" class="nav-link">Bouquet Builder</a>
+        <a href="/pages/card.html" class="nav-link">Greeting Card</a>
+        <a href="/pages/preview.html" class="nav-link active">Gift Preview</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="pixel-btn pixel-btn-sm" data-sound-toggle aria-pressed="false">Sound: On</button>
+        <a href="/pages/shop.html" class="basket-pill">
+          <span>Basket:</span>
+          <span id="nav-basket-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="flow-stepper" aria-label="Gift creation progress">
+      <span class="step-chip done">1. Pick Flowers</span>
+      <span class="step-chip done">2. Arrange Bouquet</span>
+      <span class="step-chip done">3. Greeting Card</span>
+      <span class="step-chip current">4. Preview &amp; Send</span>
+    </div>
+
+    <div class="page-title-bar">
+      <div>
+        <h1>Final Gift Preview</h1>
+        <p class="subtitle">Review your bouquet and greeting card before generating your shareable gift link.</p>
+      </div>
+      <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+        <a href="/pages/builder.html" class="pixel-btn">Edit Bouquet</a>
+        <a href="/pages/card.html" class="pixel-btn">Edit Greeting Card</a>
+        <button id="send-gift-btn" type="button" class="pixel-btn pixel-btn-primary">Send Gift</button>
+      </div>
+    </div>
+
+    <div id="preview-warning" class="pixel-card" style="display:none;background:#FFE5E9;margin-bottom:1.25rem;"></div>
+
+    <div class="preview-grid">
+      <section class="pixel-card">
+        <h2 id="preview-bouquet-title" style="margin:0 0 0.5rem;font-size:0.95rem;">Your Bouquet</h2>
+        <p id="preview-wrap-info" style="margin:0 0 0.85rem;font-size:0.88rem;color:var(--warm-brown);"></p>
+        <canvas id="preview-bouquet-canvas" class="pixel-canvas" width="520" height="500" style="width:100%;height:auto;border:2px solid var(--pixel-border);background:var(--bg-cream);"></canvas>
+      </section>
+
+      <section class="pixel-card">
+        <h2 style="margin:0 0 0.75rem;font-size:0.95rem;">Greeting Card</h2>
+        <div id="final-card-box" style="border:3px solid var(--pixel-border);padding:1.5rem;min-height:280px;display:flex;flex-direction:column;justify-content:space-between;">
+          <div>
+            <p style="margin:0;font-weight:800;">To: <span id="final-recipient"></span></p>
+            <p id="final-message" style="margin:1rem 0;white-space:pre-wrap;word-break:break-word;"></p>
+          </div>
+          <p style="margin:0;font-weight:800;text-align:right;">From: <span id="final-sender"></span></p>
+        </div>
+        <div style="margin-top:1rem;">
+          <h3 style="margin:0 0 0.45rem;font-size:0.82rem;">Included Flowers</h3>
+          <ul id="final-flower-list" style="margin:0;padding-left:1.2rem;"></ul>
+        </div>
+      </section>
+    </div>
+
+    <section id="share-result-box" class="share-result-box" aria-live="polite">
+      <h2 style="margin:0 0 0.4rem;font-size:0.95rem;">Your PixelBloom Gift Is Ready!</h2>
+      <p style="margin:0;">Share this unique link with your recipient — no login required to unwrap it:</p>
+      <div class="share-url-row">
+        <input id="share-url-input" type="text" class="pixel-input" readonly aria-label="Shareable gift URL" />
+        <button id="copy-link-btn" type="button" class="pixel-btn pixel-btn-secondary">Copy Link</button>
+        <a id="open-gift-link" href="#" class="pixel-btn pixel-btn-primary">Open Gift Page</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>PixelBloom</strong> — "A little bouquet, a lot of feelings."
+  </footer>
+
+  <script src="/js/pixel-renderer.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/preview.js"></script>
+</body>
+</html>

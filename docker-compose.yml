@@ -1,0 +1,24 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: pixelbloom-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: pixelbloom
+      MYSQL_USER: ${DB_USERNAME:-pixelbloom_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-pixelbloom_pass}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root_change_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - pixelbloom_mysql_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./backend/src/main/resources/data.sql:/docker-entrypoint-initdb.d/02-data.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pixelbloom_mysql_data:

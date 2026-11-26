@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flower Shop — PixelBloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .shop-layout {
+      display: grid;
+      grid-template-columns: 1fr 330px;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.25rem;
+    }
+    .filter-bar .pixel-input {
+      flex: 1 1 220px;
+    }
+    .filter-bar .pixel-select {
+      width: auto;
+      min-width: 170px;
+    }
+    .catalogue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 1.15rem;
+    }
+    .flower-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .flower-sprite-box {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-cream);
+      border: 2px solid var(--pixel-border);
+      padding: 0.85rem;
+      cursor: pointer;
+    }
+    .flower-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .color-tag {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 0.18rem 0.5rem;
+      border: 2px solid var(--pixel-border);
+      background: var(--lavender);
+    }
+    .price-tag {
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      color: var(--warm-brown);
+    }
+    .qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.45rem;
+      margin-top: 0.4rem;
+    }
+    .basket-panel {
+      position: sticky;
+      top: 5rem;
+    }
+    .basket-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      margin: 0.85rem 0;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .basket-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem;
+      border: 2px solid var(--pixel-border);
+      background: var(--bg-cream);
+    }
+    .combo-badge {
+      padding: 0.45rem 0.65rem;
+      background: #FFF3B0;
+      border: 2px solid var(--pixel-border);
+      font-size: 0.82rem;
+      font-weight: 800;
+      margin-bottom: 0.75rem;
+    }
+    @media (max-width: 920px) {
+      .shop-layout {
+        grid-template-columns: 1fr;
+      }
+      .basket-panel {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" class="petal-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand-logo">
+        <span class="brand-badge">
+          <canvas id="brand-flower-icon" class="pixel-canvas" width="24" height="24" aria-hidden="true"></canvas>
+        </span>
+        <span>PixelBloom</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/pages/shop.html" class="nav-link active">Flower Shop</a>
+        <a href="/pages/builder.html" class="nav-link">Bouquet Builder</a>
+        <a href="/pages/card.html" class="nav-link">Greeting Card</a>
+        <a href="/pages/preview.html" class="nav-link">Gift Preview</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="pixel-btn pixel-btn-sm" data-sound-toggle aria-pressed="false">Sound: On</button>
+        <a href="/pages/builder.html" class="basket-pill">
+          <span>Basket:</span>
+          <span id="nav-basket-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="flow-stepper" aria-label="Gift creation progress">
+      <span class="step-chip current">1. Pick Flowers</span>
+      <span class="step-chip">2. Arrange Bouquet</span>
+      <span class="step-chip">3. Greeting Card</span>
+      <span class="step-chip">4. Preview &amp; Send</span>
+    </div>
+
+    <div class="page-title-bar">
+      <div>
+        <h1>PixelBloom Flower Shop</h1>
+        <p class="subtitle">Choose fresh pixel-art stems for your custom bouquet. Click any bloom to read its story.</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <input id="flower-search" type="search" class="pixel-input" placeholder="Search flowers by name or color (e.g., Rose, Pink, Lavender)..." aria-label="Search flowers" />
+      <select id="color-filter" class="pixel-select" aria-label="Filter by color family">
+        <option value="">All Colors</option>
+        <option value="Pink">Pink &amp; Sakura</option>
+        <option value="Yellow">Golden Yellow</option>
+        <option value="White">Cream &amp; White</option>
+        <option value="Lavender">Lavender</option>
+        <option value="Blue">Periwinkle Blue</option>
+      </select>
+    </div>
+
+    <div class="shop-layout">
+      <section>
+        <div id="catalogue-status" class="pixel-card" style="display:none;margin-bottom:1rem;"></div>
+        <div id="catalogue-grid" class="catalogue-grid">
+          <div class="pixel-card">Loading flower catalogue...</div>
+        </div>
+      </section>
+
+      <aside class="pixel-card basket-panel" aria-label="Bouquet basket">
+        <h2 style="margin:0 0 0.5rem;font-size:0.95rem;">Your Bouquet Basket</h2>
+        <div id="special-combo-box" class="combo-badge" style="display:none;"></div>
+        <div id="basket-items" class="basket-list"></div>
+        <div style="border-top:2px solid var(--pixel-border);padding-top:0.75rem;display:flex;justify-content:space-between;align-items:center;font-weight:800;">
+          <span>Total Price</span>
+          <span id="basket-total" class="price-tag">$0.00</span>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;margin-top:1rem;">
+          <a id="go-builder-btn" href="/pages/builder.html" class="pixel-btn pixel-btn-primary">Arrange in Bouquet Studio</a>
+          <button id="clear-basket-btn" type="button" class="pixel-btn pixel-btn-sm">Clear Basket</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div id="flower-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-flower-name">
+    <div class="modal-dialog">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.75rem;">
+        <h2 id="modal-flower-name" style="margin:0;font-size:1rem;">Flower</h2>
+        <button id="close-flower-modal" type="button" class="pixel-btn pixel-btn-sm">Close</button>
+      </div>
+      <div style="display:flex;gap:1rem;align-items:center;margin-bottom:0.75rem;">
+        <canvas id="modal-flower-canvas" class="pixel-canvas" width="84" height="84" style="background:var(--bg-cream);border:2px solid var(--pixel-border);padding:6px;"></canvas>
+        <div>
+          <span id="modal-flower-color" class="color-tag"></span>
+          <p id="modal-flower-price" class="price-tag" style="margin:0.5rem 0 0;"></p>
+        </div>
+      </div>
+      <p style="margin:0 0 0.5rem;"><strong>Meaning:</strong> <span id="modal-flower-meaning"></span></p>
+      <p id="modal-flower-desc" style="margin:0;color:var(--warm-brown);"></p>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <strong>PixelBloom</strong> — "A little bouquet, a lot of feelings."
+  </footer>
+
+  <script src="/js/pixel-renderer.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/shop.js"></script>
+</body>
+</html>

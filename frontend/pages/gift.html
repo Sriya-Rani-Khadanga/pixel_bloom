@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>A Gift For You — PixelBloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .gift-stage-closed {
+      max-width: 560px;
+      margin: 2rem auto;
+      text-align: center;
+      padding: 2rem 1.5rem;
+    }
+    .envelope-wrap {
+      display: inline-block;
+      transition: transform 0.55s ease, opacity 0.45s ease;
+    }
+    .envelope-wrap.opening {
+      transform: scale(1.12) translateY(-14px);
+      opacity: 0;
+    }
+    .gift-reveal-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+      animation: popIn 0.45s ease-out;
+    }
+    .gift-reveal-grid.visible {
+      display: grid;
+    }
+    .flower-info-pill {
+      margin-top: 0.85rem;
+      padding: 0.85rem;
+      border: 2px solid var(--pixel-border);
+      background: var(--bg-cream);
+    }
+    .recipient-card-box {
+      border: 4px solid var(--pixel-border);
+      box-shadow: 6px 6px 0px var(--pixel-border);
+      padding: 2rem 1.75rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .recipient-card-box.font-PIXEL_RETRO .gift-msg-body {
+      font-family: var(--font-pixel);
+      font-size: 0.78rem;
+      line-height: 1.9;
+    }
+    .recipient-card-box.font-SERIF_NOTE .gift-msg-body {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: 1.08rem;
+    }
+    .gift-msg-body {
+      margin: 1.25rem 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 1.08rem;
+    }
+    @media (max-width: 880px) {
+      .gift-reveal-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" class="petal-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand-logo">
+        <span class="brand-badge">
+          <canvas id="brand-flower-icon" class="pixel-canvas" width="24" height="24" aria-hidden="true"></canvas>
+        </span>
+        <span>PixelBloom</span>
+      </a>
+      <div class="nav-actions">
+        <button type="button" class="pixel-btn pixel-btn-sm" data-sound-toggle aria-pressed="false">Sound: On</button>
+        <a href="/pages/shop.html" class="pixel-btn pixel-btn-sm pixel-btn-secondary">Send a Bouquet</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="gift-loading" class="pixel-card gift-stage-closed">
+      <h1 style="font-size:1rem;">Fetching your PixelBloom gift...</h1>
+      <p class="subtitle">Gathering fresh pixels and tying the ribbon.</p>
+    </section>
+
+    <section id="gift-not-found" class="pixel-card gift-stage-closed" style="display:none;">
+      <h1 style="font-size:1.05rem;">Gift Not Found</h1>
+      <p>We couldn't find a bouquet matching this link. It may have a typo or an expired code.</p>
+      <a href="/index.html" class="pixel-btn pixel-btn-primary" style="margin-top:0.75rem;">Visit PixelBloom Boutique</a>
+    </section>
+
+    <section id="gift-closed-stage" class="pixel-card gift-stage-closed" style="display:none;">
+      <div id="envelope-wrap" class="envelope-wrap">
+        <canvas id="envelope-canvas" class="pixel-canvas" width="240" height="190" aria-label="Closed pixel-art gift envelope"></canvas>
+      </div>
+      <h1 style="font-size:1.1rem;margin:0.75rem 0 0.5rem;">You've received a little something!</h1>
+      <p id="closed-subtitle" class="subtitle" style="margin-bottom:1.35rem;"></p>
+      <button id="open-gift-btn" type="button" class="pixel-btn pixel-btn-primary">Open Your Gift</button>
+    </section>
+
+    <section id="gift-reveal-stage" class="gift-reveal-grid">
+      <div class="pixel-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.65rem;">
+          <h2 id="gift-bouquet-name" style="margin:0;font-size:0.95rem;">Bouquet</h2>
+          <button id="gift-download-btn" type="button" class="pixel-btn pixel-btn-sm pixel-btn-sage">Save PNG</button>
+        </div>
+        <canvas id="gift-bouquet-canvas" class="pixel-canvas" width="520" height="500" style="width:100%;height:auto;border:2px solid var(--pixel-border);background:var(--bg-cream);cursor:pointer;"></canvas>
+        <div id="flower-inspector" class="flower-info-pill">
+          <strong>Click any flower in the bouquet</strong> to discover its name, meaning, and story!
+        </div>
+      </div>
+
+      <div id="gift-card-box" class="recipient-card-box">
+        <div>
+          <span id="gift-card-template" style="display:inline-block;padding:0.25rem 0.6rem;border:2px solid var(--pixel-border);background:var(--soft-pink);font-size:0.76rem;font-weight:800;"></span>
+          <p style="margin:1.1rem 0 0;font-weight:800;font-size:1.1rem;">
+            Dear <span id="gift-recipient-name"></span>,
+          </p>
+          <div id="gift-card-message" class="gift-msg-body"></div>
+        </div>
+        <div>
+          <p style="margin:0;font-weight:800;text-align:right;font-size:1.05rem;">
+            With love, <span id="gift-sender-name"></span>
+          </p>
+          <div style="margin-top:1.25rem;padding-top:0.85rem;border-top:2px dashed var(--pixel-border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;">
+            <span style="font-size:0.84rem;color:var(--warm-brown);">Sent via PixelBloom</span>
+            <a href="/pages/shop.html" class="pixel-btn pixel-btn-sm pixel-btn-primary">Send One Back</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <strong>PixelBloom</strong> — "A little bouquet, a lot of feelings."
+  </footer>
+
+  <script src="/js/pixel-renderer.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/gift.js"></script>
+</body>
+</html>

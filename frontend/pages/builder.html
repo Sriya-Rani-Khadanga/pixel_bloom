@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bouquet Builder — PixelBloom</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <style>
+    .builder-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+    .canvas-stage {
+      background: var(--bg-cream);
+      border: 3px solid var(--pixel-border);
+      box-shadow: var(--shadow-pixel);
+      padding: 0.75rem;
+      position: relative;
+    }
+    .canvas-stage canvas {
+      width: 100%;
+      height: auto;
+      cursor: grab;
+      touch-action: none;
+      border: 2px dashed rgba(81, 68, 81, 0.25);
+    }
+    .canvas-stage canvas:active {
+      cursor: grabbing;
+    }
+    .option-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .option-pill {
+      padding: 0.42rem 0.72rem;
+      border: 2px solid var(--pixel-border);
+      background: var(--card-white);
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+    .option-pill.active {
+      background: var(--soft-pink);
+      box-shadow: var(--shadow-pixel-sm);
+    }
+    .quick-flower-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+    .quick-flower-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.32rem 0.6rem;
+      border: 2px solid var(--pixel-border);
+      background: var(--bg-cream);
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .quick-flower-btn:hover {
+      background: var(--lavender);
+    }
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+    .selected-box {
+      padding: 0.75rem;
+      background: var(--bg-cream);
+      border: 2px solid var(--pixel-border);
+      margin-top: 0.75rem;
+    }
+    @media (max-width: 920px) {
+      .builder-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="petal-layer" class="petal-layer" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="nav-inner">
+      <a href="/index.html" class="brand-logo">
+        <span class="brand-badge">
+          <canvas id="brand-flower-icon" class="pixel-canvas" width="24" height="24" aria-hidden="true"></canvas>
+        </span>
+        <span>PixelBloom</span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="/index.html" class="nav-link">Home</a>
+        <a href="/pages/shop.html" class="nav-link">Flower Shop</a>
+        <a href="/pages/builder.html" class="nav-link active">Bouquet Builder</a>
+        <a href="/pages/card.html" class="nav-link">Greeting Card</a>
+        <a href="/pages/preview.html" class="nav-link">Gift Preview</a>
+      </nav>
+      <div class="nav-actions">
+        <button type="button" class="pixel-btn pixel-btn-sm" data-sound-toggle aria-pressed="false">Sound: On</button>
+        <a href="/pages/shop.html" class="basket-pill">
+          <span>Basket:</span>
+          <span id="nav-basket-count">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="flow-stepper" aria-label="Gift creation progress">
+      <span class="step-chip done">1. Pick Flowers</span>
+      <span class="step-chip current">2. Arrange Bouquet</span>
+      <span class="step-chip">3. Greeting Card</span>
+      <span class="step-chip">4. Preview &amp; Send</span>
+    </div>
+
+    <div class="page-title-bar">
+      <div>
+        <h1>Bouquet Studio</h1>
+        <p class="subtitle">Drag flowers on the canvas to arrange your bouquet, pick wrapping paper, and tie a ribbon.</p>
+      </div>
+      <div style="display:flex;gap:0.6rem;flex-wrap:wrap;">
+        <button id="random-bouquet-btn" type="button" class="pixel-btn pixel-btn-secondary">Random Bouquet</button>
+        <button id="reset-arrangement-btn" type="button" class="pixel-btn">Reset Arrangement</button>
+        <button id="download-png-btn" type="button" class="pixel-btn pixel-btn-sage">Download PNG</button>
+      </div>
+    </div>
+
+    <div class="builder-layout">
+      <section>
+        <div class="canvas-stage">
+          <canvas id="bouquet-canvas" class="pixel-canvas" width="560" height="540" aria-label="Interactive pixel-art bouquet canvas"></canvas>
+          <p id="canvas-hint" style="margin:0.5rem 0 0;font-size:0.84rem;color:var(--warm-brown);text-align:center;">
+            Tip: Click or drag any flower head to reposition it!
+          </p>
+        </div>
+
+        <div id="selected-flower-panel" class="selected-box" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <strong id="sel-flower-name">Selected Flower</strong>
+            <button id="sel-remove-btn" type="button" class="pixel-btn pixel-btn-sm">Remove Flower</button>
+          </div>
+          <div style="display:flex;align-items:center;gap:1rem;flex-wrap:wrap;margin-top:0.65rem;">
+            <label style="font-size:0.85rem;font-weight:700;">
+              Tilt: <span id="sel-rot-val">0</span>°
+              <input id="sel-rot-slider" type="range" min="-45" max="45" value="0" />
+            </label>
+            <div style="display:flex;align-items:center;gap:0.4rem;">
+              <span style="font-size:0.85rem;font-weight:700;">Stems:</span>
+              <button id="sel-dec-btn" type="button" class="pixel-btn pixel-btn-sm">-</button>
+              <strong id="sel-qty-val">1</strong>
+              <button id="sel-inc-btn" type="button" class="pixel-btn pixel-btn-sm">+</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="pixel-card">
+        <div id="builder-combo-banner" style="display:none;padding:0.5rem 0.7rem;background:#FFF3B0;border:2px solid var(--pixel-border);font-weight:800;font-size:0.84rem;margin-bottom:0.9rem;"></div>
+
+        <div class="form-group">
+          <label for="bouquet-name-input" class="form-label">Bouquet Title</label>
+          <input id="bouquet-name-input" type="text" class="pixel-input" maxlength="120" placeholder="e.g., Sunny Morning Bundle" />
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Quick-Add Flowers</span>
+          <div id="quick-flower-strip" class="quick-flower-strip">
+            <span style="font-size:0.85rem;color:var(--warm-brown);">Loading flowers...</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Wrapping Paper</span>
+          <div id="wrapping-options" class="option-pills">
+            <button type="button" class="option-pill" data-wrap="KRAFT">Classic Kraft</button>
+            <button type="button" class="option-pill" data-wrap="PASTEL_PINK">Pastel Pink</button>
+            <button type="button" class="option-pill" data-wrap="LAVENDER">Lavender Wrap</button>
+            <button type="button" class="option-pill" data-wrap="CREAM">Cream Paper</button>
+            <button type="button" class="option-pill" data-wrap="FLORAL">Floral Pattern</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <span class="form-label">Ribbon Color</span>
+          <div id="ribbon-options" class="option-pills">
+            <button type="button" class="option-pill" data-ribbon="PINK">Pink</button>
+            <button type="button" class="option-pill" data-ribbon="RED">Red</button>
+            <button type="button" class="option-pill" data-ribbon="LAVENDER">Lavender</button>
+            <button type="button" class="option-pill" data-ribbon="SAGE_GREEN">Sage Green</button>
+            <button type="button" class="option-pill" data-ribbon="GOLD">Gold</button>
+          </div>
+        </div>
+
+        <div class="form-group" style="display:flex;gap:1.25rem;flex-wrap:wrap;">
+          <label style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:700;cursor:pointer;">
+            <input id="toggle-leaves" type="checkbox" checked />
+            Add Greenery Leaves
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:0.45rem;font-weight:700;cursor:pointer;">
+            <input id="toggle-sparkles" type="checkbox" checked />
+            Floating Sparkles
+          </label>
+        </div>
+
+        <div style="border-top:2px solid var(--pixel-border);padding-top:0.85rem;display:flex;justify-content:space-between;align-items:center;font-weight:800;">
+          <span>Bouquet Total (<span id="builder-stem-count">0</span> stems)</span>
+          <span id="builder-total-price" style="font-family:var(--font-pixel);font-size:0.85rem;color:var(--warm-brown);">$0.00</span>
+        </div>
+
+        <div class="toolbar-row">
+          <button id="save-bouquet-btn" type="button" class="pixel-btn pixel-btn-secondary">Save Bouquet</button>
+          <button id="next-card-btn" type="button" class="pixel-btn pixel-btn-primary">Next: Greeting Card</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <strong>PixelBloom</strong> — "A little bouquet, a lot of feelings."
+  </footer>
+
+  <script src="/js/pixel-renderer.js"></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/state.js"></script>
+  <script src="/js/sound.js"></script>
+  <script src="/js/effects.js"></script>
+  <script src="/js/builder.js"></script>
+</body>
+</html>
