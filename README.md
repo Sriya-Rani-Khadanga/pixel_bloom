@@ -252,7 +252,23 @@ mvn test
 
 ---
 
-## 15. Future Enhancements
+## 15. Render Deployment (Docker)
+
+PixelBloom is ready to deploy as a Render **Web Service** using the repository-root `Dockerfile`. The image builds the Spring Boot JAR and copies the existing `frontend/` directory into the JAR's `classpath:/static/` resources, so the UI and API are served by the same service.
+
+Set these Render environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `DB_URL` | JDBC URL for a reachable MySQL 8.0 database, for example `jdbc:mysql://HOST:3306/pixelbloom?useSSL=true&serverTimezone=UTC` |
+| `DB_USERNAME` | MySQL application username |
+| `DB_PASSWORD` | MySQL application password (mark as secret) |
+| `APP_BASE_URL` | The public Render URL, for example `https://your-service.onrender.com` |
+| `CORS_ALLOWED_ORIGINS` | The same public URL (only needed when the frontend is served elsewhere) |
+
+Do not set `PORT`; Render supplies it automatically. The application reads `PORT` first, then falls back to `SERVER_PORT` or `8080` for local development. Do not use `docker-compose.yml` on Render: it is a local MySQL setup only, and Render's free web service does not provide a managed MySQL database. Provision a MySQL-compatible database separately, run `database/schema.sql` and `backend/src/main/resources/data.sql` once, and use its credentials as Render secrets.
+
+## 16. Future Enhancements
 
 - User accounts & personal bouquet history
 - Seasonal limited-edition pixel flowers (e.g., Autumn Dahlia, Winter Poinsettia)
